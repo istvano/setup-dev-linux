@@ -46,14 +46,6 @@
     ],
     "gpu": [
       {
-        "name": "nvidia-driver-595-open",
-        "source": "archive"
-      },
-      {
-        "name": "linux-modules-nvidia-595-open-generic-hwe-26.04",
-        "source": "archive"
-      },
-      {
         "name": "nvtop",
         "source": "archive"
       },

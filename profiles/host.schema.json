@@ -254,6 +254,15 @@
             ]
           },
           "uniqueItems": true
+        },
+        "gpu": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "gpu-driver"
+            ]
+          },
+          "uniqueItems": true
         }
       }
     },

@@ -198,9 +198,10 @@ tests, all passing — `make verify-static`.
 
 ## What no VM run can establish
 
-- **GPU delivery.** The `gpu` group is excluded from guest acceptance because
-  the guest has no NVIDIA hardware. The 595 open driver and its kernel modules
-  are unproven until the physical machine.
+- **GPU delivery.** The `gpu` group and its `gpu-driver` stage are excluded from
+  guest acceptance because the guest has no NVIDIA hardware: the stage would stop at
+  its device check. `ubuntu-drivers install nvidia` choosing and installing the open
+  driver (D036) is unproven until the physical machine.
 - **A rendered desktop session.** The settings are written and read back, but
   the guest runs a server image, so appearance, keybindings, dock behaviour and
   suspend are unobserved, and so is the OpenSnitch UI without the desktop fixture.

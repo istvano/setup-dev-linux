@@ -372,7 +372,7 @@ class SelectedGroupTests(unittest.TestCase):
 
     def test_an_excluded_group_is_not_verified(self):
         desktop_only = expectations(ROOT, groups=['desktop'])
-        self.assertNotIn('nvidia-driver-595-open', desktop_only,
+        self.assertNotIn('nvtop', desktop_only,
                          'a group that was never applied must not be checked')
 
 

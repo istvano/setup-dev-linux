@@ -19,7 +19,6 @@ ALIASES = {
     'google-chrome': 'google-chrome-stable',
     'slack': 'slack-desktop',
     'dbeaver': 'dbeaver-ce',
-    'nvidia-driver': 'nvidia-driver-595-open',
     'font-inconsolata': 'fonts-inconsolata',
     'font-powerline': 'fonts-powerline',
     'font-jetbrains-mono-nerd': 'fonts-jetbrains-mono',
@@ -35,7 +34,7 @@ ALIASES = {
     'scanner-utilities': 'simple-scan',
 }
 
-FILES = ('packages', 'repositories', 'snaps', 'binaries')
+FILES = ('packages', 'repositories', 'snaps', 'binaries', 'system')
 
 
 def load(root=None):
@@ -53,6 +52,9 @@ def delivered(manifest):
         routes[snap['name']] = 'snap'
     for binary in manifest['binaries']['binaries']:
         routes[binary['id']] = 'binary'
+    # A driver whose version a tool chooses at install time (D036).
+    for driver in manifest.get('system', {}).get('drivers', []):
+        routes[driver['id']] = 'driver:' + driver['route']
     return routes
 
 
@@ -72,6 +74,8 @@ def delivering_groups(manifest):
         groups[snap['name']] = snap['group']
     for binary in manifest['binaries']['binaries']:
         groups[binary['id']] = binary['group']
+    for driver in manifest.get('system', {}).get('drivers', []):
+        groups[driver['id']] = driver['requires_manifest_group']
     return groups
 
 

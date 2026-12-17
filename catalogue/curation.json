@@ -618,17 +618,25 @@
       "id": "nvidia-driver-595-open",
       "kind": "apt",
       "group": "gpu",
+      "proposal": "drop",
+      "reason": "Replaced by nvidia-driver, which ubuntu-drivers installs at the branch Ubuntu recommends (D036). Was kept: Open NVIDIA driver for the RTX 4090. The 595 pin went stale when Ubuntu 26.04 recommended 620.",
+      "decided": true
+    },
+    {
+      "id": "nvidia-driver",
+      "kind": "driver",
+      "group": "gpu",
       "proposal": "keep",
-      "reason": "Open NVIDIA driver for the RTX 4090.",
-      "decided": false
+      "reason": "Open NVIDIA driver for the RTX 4090, at the branch ubuntu-drivers recommends, with its signed prebuilt kernel modules (D036).",
+      "decided": true
     },
     {
       "id": "linux-modules-nvidia-595-open-generic-hwe-26.04",
       "kind": "apt",
       "group": "gpu",
-      "proposal": "keep",
-      "reason": "Matching kernel modules.",
-      "decided": false
+      "proposal": "drop",
+      "reason": "ubuntu-drivers installs the kernel modules matching the branch it chooses (D036). Was kept: Matching kernel modules.",
+      "decided": true
     },
     {
       "id": "nvtop",
