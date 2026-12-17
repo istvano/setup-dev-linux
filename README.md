@@ -74,7 +74,9 @@ A run selects host profiles (`profiles/host.json`): `desktop`, `media`,
 `productivity`, `ai`, `network`, `lab`, `gpu`, `dev-gui` and `firewall`. The default is
 `desktop,media,productivity,ai,network,dev-gui,firewall`. A selection without any of
 `desktop,media,productivity,ai,network,dev-gui` is headless: no snaps, GNOME
-settings or VS Code. `firewall` can be selected on its own.
+settings or VS Code. `firewall` can be selected on its own. `gpu` installs the NVIDIA
+driver Ubuntu recommends with `ubuntu-drivers install nvidia`, not a pinned branch, and
+stops if no NVIDIA GPU is connected (D036).
 
 Every run prints the selection on a `Profiles:` line, followed by
 `Profiles source: explicit|recorded|default`. `apply` records the choice in

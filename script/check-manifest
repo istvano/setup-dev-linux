@@ -33,6 +33,7 @@ def main():
     repositories = read('manifest/repositories.json')
     snaps = read('manifest/snaps.json')
     binaries = read('manifest/binaries.json')
+    system = read('manifest/system.json')
 
     seen = set()
     for group, entries in packages['groups'].items():
@@ -40,7 +41,14 @@ def main():
             require(entry['name'] not in seen, f"{entry['name']}: declared twice")
             seen.add(entry['name'])
     routes = delivered({'packages': packages, 'repositories': repositories, 'snaps': snaps,
-                        'binaries': binaries})
+                        'binaries': binaries, 'system': system})
+
+    # A driver route names a tool the gpu-driver stage runs, from a group that exists.
+    for driver in system.get('drivers', []):
+        require(driver.get('route') == 'ubuntu-drivers',
+                f"{driver['id']}: unknown driver route {driver.get('route')}")
+        require(driver.get('requires_manifest_group') in packages['groups'],
+                f"{driver['id']}: unknown manifest group {driver.get('requires_manifest_group')}")
 
     # Every third-party APT package names a repository that exists and lists it.
     known = {r['id']: r for r in repositories['repositories']}

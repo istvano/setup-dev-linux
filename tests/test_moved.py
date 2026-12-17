@@ -53,6 +53,14 @@ HOST_KEPT = {
     'package:claude-desktop', 'package:chatgpt',
 }
 
+# Host items replaced in place, not moved: the host still delivers what they did, by
+# another route. They need no MOVED.md row, but each must name its replacement.
+REPLACED_ON_HOST = {
+    # D036: ubuntu-drivers installs the branch Ubuntu recommends and its modules.
+    'package:nvidia-driver-595-open': 'nvidia-driver',
+    'package:linux-modules-nvidia-595-open-generic-hwe-26.04': 'nvidia-driver',
+}
+
 
 def rows():
     table = {}
@@ -66,11 +74,19 @@ def rows():
 class LosslessTableTest(unittest.TestCase):
     def test_every_removed_item_is_accounted_for(self):
         table = rows()
-        gone = sorted(set(BEFORE) - set(items()))
+        gone = sorted(set(BEFORE) - set(items()) - set(REPLACED_ON_HOST))
         missing = [i for i in gone if i not in table]
         self.assertEqual(missing, [], 'removed from the manifests with no row in docs/MOVED.md')
         duplicated = [i for i in gone if len(table[i]) != 1]
         self.assertEqual(duplicated, [], 'more than one MOVED.md row')
+
+    def test_a_host_replacement_is_still_delivered(self):
+        sys.path.insert(0, str(ROOT / 'script'))
+        from workstation.manifest import covers, delivered, load
+        routes = delivered(load(ROOT))
+        for item, replacement in REPLACED_ON_HOST.items():
+            self.assertNotIn(item, items(), f'{item} is still in the manifests')
+            self.assertTrue(covers(routes, replacement), f'{item}: {replacement} is not delivered')
 
     def test_moved_destinations_are_concrete(self):
         for item, dests in rows().items():

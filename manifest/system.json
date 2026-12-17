@@ -1,5 +1,13 @@
 {
   "schema_version": 1,
-  "description": "System settings the manifest declares beyond packages. Group membership is here because installing a package is not the same as being able to use it. The docker group belongs to setup-dev-linux-wsl, which installs Docker.",
-  "user_groups": []
+  "description": "System settings the manifest declares beyond packages. Group membership is here because installing a package is not the same as being able to use it. The docker group belongs to setup-dev-linux-wsl, which installs Docker. drivers are installed by the tool named in route, which chooses the version: the gpu-driver stage runs `ubuntu-drivers install nvidia` (D036).",
+  "user_groups": [],
+  "drivers": [
+    {
+      "id": "nvidia-driver",
+      "requires_manifest_group": "gpu",
+      "route": "ubuntu-drivers",
+      "variant": "open"
+    }
+  ]
 }

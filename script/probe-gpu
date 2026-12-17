@@ -1,0 +1,16 @@
+#!/usr/bin/python3 -B
+"""Internal Ansible worker: report the NVIDIA devices and installed driver branches.
+
+Prints {"devices": [...], "drivers": [...]} for ansible/gpu-driver.yml. Writes nothing.
+"""
+import json
+import sys
+
+sys.dont_write_bytecode = True
+from workstation.gpu import probe
+
+try:
+    print(json.dumps(probe()))
+except (OSError, ValueError):
+    print('GPU inspection failed; PCI or dpkg state unavailable.', file=sys.stderr)
+    raise SystemExit(2)

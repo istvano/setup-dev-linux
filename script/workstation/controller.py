@@ -78,6 +78,9 @@ def unpack(archive, destination):
 
 FIREWALL_PLAYBOOK = 'firewall.yml'
 FIREWALL_TIMEOUT = 1800
+# The driver, its libraries and the kernel modules: a large download (D036).
+GPU_DRIVER_PLAYBOOK = 'gpu-driver.yml'
+GPU_DRIVER_TIMEOUT = 3600
 
 
 def host_stages(selection, root=ROOT):
@@ -110,6 +113,9 @@ def host_stages(selection, root=ROOT):
         # takes effect in a later session anyway.
         ('system-groups', ['system-groups.yml'], 300),
     ]
+    # ubuntu-drivers-common came with the packages stage; it picks the driver (D036).
+    if 'gpu-driver' in selection['stages']:
+        stages.append(('gpu-driver', [GPU_DRIVER_PLAYBOOK], GPU_DRIVER_TIMEOUT))
     # Editor extensions need VS Code, which the package stage installed.
     if 'dev-gui' in profiles:
         stages.append(('plugins', ['plugins.yml'], 3600))

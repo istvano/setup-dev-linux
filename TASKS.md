@@ -80,9 +80,14 @@ Ordered by what it blocks, not by subsystem.
 
 No VM work can close these.
 
-- [ ] **GPU.** The `gpu` group — NVIDIA 595 open driver and matching modules —
-  is excluded from VM acceptance because the guest
-  has no NVIDIA hardware.
+- [ ] **GPU.** The `gpu` profile's `gpu-driver` stage (`ubuntu-drivers install
+  nvidia`, D036) is excluded from VM acceptance because the guest has no NVIDIA
+  hardware. On the physical machine, with the eGPU connected: run `apply` with `gpu`,
+  confirm it reports the driver ubuntu-drivers recommends (620-open on 2026-12-17)
+  as already installed rather than replacing it, and that `verify` passes
+  `gpu:driver`, `gpu:kernel-modules` and, after a reboot, `gpu:loaded`. Then unplug
+  the eGPU and confirm `apply` stops at the device check and `verify` reports
+  `gpu:device` deferred.
 - [ ] **The desktop session.** Settings are written and read back, but nothing
   has rendered them: the guest is a server image. Appearance, keybindings, dock
   behaviour and suspend are unobserved. The manifest only *enables* extensions,

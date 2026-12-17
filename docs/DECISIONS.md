@@ -683,3 +683,58 @@ report classified it:
 What still gives `incomplete` is unchanged in kind: a selected capability that is
 installable but delivered by nothing, a `deferred` check (such as the UFW status
 without `sudo -n`), or an empty selection. `workstation_ready` stays false.
+
+## D036 — the NVIDIA driver is chosen by ubuntu-drivers, not pinned
+
+Decided 2026-12-17, at the operator's request. The `gpu` group pinned
+`nvidia-driver-595-open` and `linux-modules-nvidia-595-open-generic-hwe-26.04`: the
+versions installed when the inventory was taken. Ubuntu 26.04 now publishes 595 and
+620 in `-updates`, and `ubuntu-drivers` recommends 620, which is what the operator
+installs. The branches conflict (each Provides and Conflicts `nvidia-utils`,
+`nvidia-kernel-common` and the rest), so applying `gpu` on that machine would have
+needed apt to remove 620. The package stage's `fail_on_autoremove` stopped that: the
+apply failed rather than downgrading, but it failed.
+
+**Decision.** `gpu` runs a `gpu-driver` stage after the packages stage
+(`ansible/gpu-driver.yml`), which runs `ubuntu-drivers install nvidia`. The manifest
+declares the driver in `manifest/system.json` under `drivers`, with route
+`ubuntu-drivers`, and pins no branch. `ubuntu-drivers-common` stays in the `gpu`
+group, because the stage needs it. The two 595 packages are dropped from curation; a
+`nvidia-driver` item records the decision.
+
+Read in `canonical/ubuntu-drivers-common` (2026-12-17) before relying on it:
+
+- **`nvidia`, not a bare `install`.** Without a driver argument, `ubuntu-drivers
+  install` takes every detected driver on its allow list, including OEM and HWE
+  meta-packages, Broadcom Wi-Fi and VirtualBox guest drivers. With `nvidia` and no
+  version it takes only "the current supported version for the GPU in question".
+- **Open modules.** For branch 560 and above, or a package marked
+  `Prefer-Variant: Open`, it installs the `-open` variant, and without
+  `--include-dkms` it takes the signed prebuilt `linux-modules-nvidia-*` packages
+  rather than DKMS. That is the choice the review made for the RTX 4090.
+- **No device is not an error.** With no matching device it prints "All the
+  available drivers are already installed." and exits 0. On an eGPU machine with
+  the enclosure unplugged, the stage would pass having installed nothing. So the
+  stage checks the PCI bus first (`script/probe-gpu`, vendor 0x10de, class 0x03) and
+  fails when no NVIDIA display controller is present.
+
+**What this gives up.** The repository no longer reviews the branch: Ubuntu chooses
+it. When Ubuntu's recommendation moves, the next `apply` moves the machine with it,
+and `ubuntu-drivers` runs `apt-get` itself, so it removes the previous branch.
+That bypasses `fail_on_autoremove`, deliberately: replacing a branch with Ubuntu's
+recommendation is the intended effect. Every package still comes from the signed
+Ubuntu archive, which is the guarantee the manifest's `archive` source gave.
+
+**Verification** checks the machine, not a version number (`script/workstation/gpu.py`):
+
+- `gpu:device`: deferred when no NVIDIA device is visible, because an unplugged
+  eGPU is not a broken install, though nothing has been exercised either.
+- `gpu:driver`: exactly one `nvidia-driver-*` branch is installed, and it is
+  `-open`.
+- `gpu:kernel-modules`: its modules for the running kernel, prebuilt or DKMS.
+- `gpu:loaded`: deferred until a reboot loads that branch.
+
+**Not verified.** The guest has no NVIDIA hardware, so the stage has never run (see
+docs/TESTING.md and TASKS.md). `ansible-playbook --syntax-check` and `ansible-lint`
+(production profile) pass on the playbook.
+

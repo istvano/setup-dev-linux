@@ -235,6 +235,9 @@ def main(argv=None):
                 package_checks.extend(verify_desktop())
                 package_checks.extend(verify_ghostty(
                     Path(pwd.getpwnam(context['config']['target']['user']).pw_dir)))
+            if 'gpu-driver' in selection['stages']:
+                from . import gpu
+                package_checks.extend(gpu.verify())
             if firewall_selected:
                 # What was decided and where it came from: a record, not a check.
                 package_checks.append({'id': 'firewall:ssh-choice', 'status': 'notice',

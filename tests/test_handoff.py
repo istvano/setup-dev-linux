@@ -442,6 +442,7 @@ class StartHintTest(unittest.TestCase):
             'workstation.firewall.verify': [],
             'workstation.firewall.recorded_allow_ssh': None,
             'workstation.plugins.verify': [],
+            'workstation.gpu.verify': [],
             'workstation.handoff.run_handoff': 0,
         }
         with contextlib.ExitStack() as stack:
@@ -503,6 +504,7 @@ class CliWiringTest(unittest.TestCase):
             'workstation.firewall.verify': [],
             'workstation.firewall.recorded_allow_ssh': None,
             'workstation.plugins.verify': [],
+            'workstation.gpu.verify': [],
             'workstation.controller.apply_foundation': {
                 'id': 'controller-foundation', 'status': 'passed', 'reason': 'fixture'},
             'workstation.handoff.run_handoff': handoff_code,

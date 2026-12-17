@@ -1,0 +1,62 @@
+---
+# The NVIDIA driver Ubuntu recommends for this GPU (D036). ubuntu-drivers-common,
+# installed by the packages stage, chooses the branch and its signed prebuilt
+# kernel modules; the manifest pins neither.
+- name: Install the NVIDIA driver Ubuntu recommends
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  tasks:
+    # ubuntu-drivers exits 0 and installs nothing when it finds no device, so an
+    # unplugged eGPU would otherwise pass this stage having done nothing.
+    - name: Find the NVIDIA GPU and the driver already installed
+      ansible.builtin.command:
+        argv: [/usr/bin/python3, -B, "{{ workstation_root }}/script/probe-gpu"]
+      register: gpu_before
+      changed_when: false
+
+    - name: Refuse to choose a driver without a GPU to choose it for
+      ansible.builtin.assert:
+        that:
+          - (gpu_before.stdout | from_json).devices | length > 0
+        fail_msg: >-
+          No NVIDIA display controller is visible on the PCI bus. Connect the eGPU,
+          authorise it if GNOME asks (Settings, Privacy, Thunderbolt), and re-run apply.
+        quiet: true
+
+    # "nvidia" restricts the run to the NVIDIA driver. A bare `ubuntu-drivers install`
+    # also takes OEM and HWE meta-packages, Broadcom Wi-Fi and VirtualBox guest
+    # drivers for whatever else it detects. Without a version it installs the branch
+    # Ubuntu recommends, so a later recommendation moves the machine to it on the
+    # next apply; ubuntu-drivers runs apt-get itself and removes the old branch.
+    - name: Install the recommended NVIDIA driver
+      ansible.builtin.command:
+        argv: [/usr/bin/ubuntu-drivers, install, nvidia]
+      register: ubuntu_drivers
+      changed_when: "'All the available drivers are already installed.' not in ubuntu_drivers.stdout"
+      become: true
+
+    - name: Read back what is installed now
+      ansible.builtin.command:
+        argv: [/usr/bin/python3, -B, "{{ workstation_root }}/script/probe-gpu"]
+      register: gpu_after
+      changed_when: false
+
+    - name: Require exactly one open driver branch
+      ansible.builtin.assert:
+        that:
+          - (gpu_after.stdout | from_json).drivers | length == 1
+          - (gpu_after.stdout | from_json).drivers[0] is search('-open$')
+        fail_msg: >-
+          Expected one nvidia-driver-*-open package after ubuntu-drivers, found
+          {{ (gpu_after.stdout | from_json).drivers | join(', ') or 'none' }}.
+        quiet: true
+
+    - name: Report the driver and that a reboot loads it
+      ansible.builtin.debug:
+        msg: >-
+          {{ (gpu_after.stdout | from_json).drivers[0] }} is installed; it is loaded
+          after the next reboot.

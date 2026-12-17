@@ -65,7 +65,8 @@ class CatalogueTest(unittest.TestCase):
 
     def test_firewall_installs_no_manifest_group_and_names_its_stage(self):
         self.assertEqual(self.catalogue['profiles']['firewall'], [])
-        self.assertEqual(self.catalogue['stages'], {'firewall': ['firewall']})
+        self.assertEqual(self.catalogue['stages'], {'firewall': ['firewall'],
+                                                    'gpu': ['gpu-driver']})
 
     def test_every_manifest_group_has_exactly_one_owner(self):
         owners = list(self.catalogue['base_groups'])
@@ -194,7 +195,7 @@ class ResolveTest(unittest.TestCase):
         selection = profiles.resolve(['gpu', 'firewall'], self.catalogue)
         self.assertEqual(selection['groups'], ['base', 'gpu'])
         self.assertEqual(selection['repositories'], [])
-        self.assertEqual(selection['stages'], ['firewall'])
+        self.assertEqual(selection['stages'], ['gpu-driver', 'firewall'])
         self.assertTrue(selection['headless'])
 
     def test_default_selection(self):
@@ -278,6 +279,15 @@ class StagesTest(unittest.TestCase):
     def test_firewall_runs_only_when_selected(self):
         _, stages = self.playbooks(['desktop'])
         self.assertNotIn('firewall', stages)
+
+    def test_the_gpu_driver_stage_runs_only_with_gpu_after_the_packages(self):
+        # ubuntu-drivers-common comes from the packages stage (D036).
+        _, stages = self.playbooks(DEFAULT)
+        self.assertNotIn('gpu-driver', stages)
+        books, stages = self.playbooks(['gpu', 'firewall'])
+        self.assertIn('gpu-driver.yml', books)
+        self.assertLess(stages.index('packages'), stages.index('gpu-driver'))
+        self.assertLess(stages.index('gpu-driver'), stages.index('firewall'))
 
     def test_the_controller_runs_the_stage_list_and_calls_the_firewall_hook(self):
         from workstation import controller

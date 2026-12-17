@@ -20,8 +20,16 @@ class RouteTest(unittest.TestCase):
     def test_every_route_names_how_it_installs(self):
         for name, route in self.routes.items():
             self.assertTrue(
-                route.startswith('apt:') or route in ('snap', 'binary'),
+                route.startswith('apt:') or route in ('snap', 'binary', 'driver:ubuntu-drivers'),
                 f'{name} has an unrecognised route {route}')
+
+    def test_the_nvidia_driver_is_chosen_by_ubuntu_drivers_not_pinned(self):
+        # D036: a pinned branch went stale (595 while Ubuntu recommended 620).
+        self.assertEqual(self.routes['nvidia-driver'], 'driver:ubuntu-drivers')
+        self.assertTrue(covers(self.routes, 'nvidia-driver'))
+        pinned = [n for n in self.routes if n.startswith(('nvidia-driver-', 'linux-modules-nvidia-'))]
+        self.assertEqual(pinned, [], 'a driver branch is pinned in the manifest again')
+        self.assertIn('ubuntu-drivers-common', self.routes, 'the stage needs ubuntu-drivers')
 
     def test_archive_packages_are_distinguished_from_third_party(self):
         self.assertEqual(self.routes['ffmpeg'], 'apt:archive')
